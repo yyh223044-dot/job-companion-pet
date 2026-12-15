@@ -1,21 +1,13 @@
-MIT License
+非商业使用许可
 
 Copyright (c) 2026 yyh223044-dot
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+本软件仅供学习使用。未经版权人书面授权，禁止任何商业使用行为。
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+在遵守上述限制的前提下，允许为学习目的查看、复制、修改和分发本软件，但须在所有副本或实质性部分中保留本版权声明和本许可声明。
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+商业使用包括但不限于出售本软件或其副本、将本软件用于收费产品或服务，以及以营利为目的的其他使用。
+
+本软件按“现状”提供，不附带任何明示或默示的担保。在法律允许的范围内，版权人不对因使用本软件而产生的任何索赔、损害或其他责任负责。
+
+本许可只适用于本仓库中由版权人编写的代码。仓库内的第三方代码仍适用其原有许可证。未包含在本仓库中的 Live2D 雫素材、运行库和图标，仍受其各自权利人的条款约束。
