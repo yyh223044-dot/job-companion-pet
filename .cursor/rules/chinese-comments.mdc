@@ -1,0 +1,13 @@
+---
+description: 项目注释必须使用中文
+alwaysApply: true
+---
+
+# 注释语言
+
+- 项目源码中的注释（`//`、`/* */`、`/** */`、HTML/Vue 模板注释）**必须使用中文**
+- 包括：说明意图、边界情况、TODO/FIXME、文件头注释、临时调试注释
+- **禁止**整句英文注释，例如 `Electron toolkit helpers`、`Avoid X when Y`、`#region agent log` 这类英文说明
+- 专有名词/API 标识符可保留英文单词（如 `Window`、`preload`、`Volar`、`setBounds`），但整句说明仍须中文
+- 不强制翻译：第三方库、生成代码、`node_modules`、以及必须保留的英文指令型注释（如 `@ts-expect-error`、`eslint-disable`）；其后的原因说明仍优先中文
+- 新增或修改代码时，禁止再写纯英文注释；若改到含英文注释的旧代码，一并改成中文

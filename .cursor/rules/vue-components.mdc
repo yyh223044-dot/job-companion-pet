@@ -1,0 +1,17 @@
+---
+description: Vue 组件编码规范
+globs: src/**/*.vue
+alwaysApply: false
+---
+
+# 组件规范
+
+- 必须使用 `<script setup lang="ts">`
+- Props 和 Emits 必须用 TypeScript 类型定义
+- 禁止在模板中写复杂表达式，超过两个运算符的逻辑必须抽成 computed
+- 列表渲染的 `key` 禁止用 index
+
+# 禁止行为
+
+- 不自动引入 `@vueuse/motion` 或其他动画库，动效手写 CSS
+- 不生成 `<Transition>` 包裹整个根组件

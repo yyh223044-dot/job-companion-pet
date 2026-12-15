@@ -1,0 +1,23 @@
+node_modules
+dist
+release
+out
+.DS_Store
+.eslintcache
+*.log*
+pet-scaffold
+.env
+.env.*
+!.env.example
+
+# Live2D 素材与运行库不随公开仓库分发，需自行准备后放回原路径
+src/public/live2d/shizuku/
+src/public/live2d/Shizuku-ReadMe.txt
+src/public/live2d/live2dcubismcore.min.js
+src/public/live2d/cubism2-runtime.js
+
+# 雫形象图标不属于本仓库代码许可证
+build/icon.ico
+build/icon.png
+build/icon.icns
+resources/icon.png

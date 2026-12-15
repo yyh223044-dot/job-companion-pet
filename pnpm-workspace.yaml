@@ -1,0 +1,7 @@
+# Prefer pnpm on NTFS volumes. E: is exFAT and cannot create symlinks;
+# use `npm install` there, or move the repo to an NTFS drive for pnpm.
+allowBuilds:
+  electron: true
+  electron-winstaller: true
+  esbuild: true
+  '@electron/rebuild': true

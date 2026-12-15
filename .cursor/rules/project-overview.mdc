@@ -1,0 +1,20 @@
+---
+description: 项目技术栈与全局约束
+alwaysApply: true
+---
+
+# 技术栈
+
+- 框架：Vue 3（Composition API + `<script setup>`），不写 Options API
+- 语言：TypeScript，严格模式
+- 状态管理：Pinia
+- 构建：Vite
+- 桌面容器：Electron
+- 包管理器：pnpm
+
+# 架构红线
+
+- 主进程代码只在 `electron/main/`，渲染进程代码只在 `src/`
+- 禁止在渲染进程中直接调用 Node.js API
+- 所有 IPC 通信必须通过 `preload.ts` 暴露的白名单方法
+- 禁止引入 UI 组件库（如 Element Plus），样式全部手写或 Tailwind

@@ -1,0 +1,15 @@
+{
+  "vetur.enable": false,
+  "vetur.validation.template": false,
+  "vetur.validation.script": false,
+  "vetur.validation.style": false,
+  "vetur.validation.interpolation": false,
+  "vetur.ignoreProjectOptions": true,
+  "typescript.tsdk": "node_modules/typescript/lib",
+  "typescript.enablePromptUseWorkspaceTsdk": true,
+  "typescript.tsserver.maxTsServerMemory": 4096,
+  "vue.server.hybridMode": "typeScriptPluginOnly",
+  "files.associations": {
+    "*.vue": "vue"
+  }
+}

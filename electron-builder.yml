@@ -1,0 +1,54 @@
+appId: com.ai-job-pet.app
+productName: AI 求职桌宠
+copyright: Copyright © 2026 AI 求职桌宠
+directories:
+  buildResources: build
+  # 若工作区目录被杀毒锁定导致 EPERM，改用 pnpm run build:win:safe
+  output: release
+files:
+  - '!**/.vscode/*'
+  - '!src/*'
+  - '!electron/*'
+  - '!docs/*'
+  - '!.cursor/*'
+  - '!pet-scaffold/*'
+  - '!scripts/*'
+  - '!electron.vite.config.{js,ts,mjs,cjs}'
+  - '!{.eslintcache,eslint.config.mjs,.prettierignore,.prettierrc.yaml,dev-app-update.yml,CHANGELOG.md}'
+  # 禁止把本机密钥与锁文件打进安装包
+  - '!{.env,.env.*,.npmrc,pnpm-lock.yaml}'
+  - '!{tsconfig.json,tsconfig.node.json,tsconfig.web.json}'
+  - '!tsconfig.*.tsbuildinfo'
+asar: true
+asarUnpack:
+  # 托盘/窗口图标走主进程相对路径，解包保证 file 可读
+  - resources/**
+win:
+  executableName: AI-Job-Pet
+  icon: icon.ico
+  # 无代码签名证书时跳过签名；仍尝试写入图标/元数据
+  signExecutable: false
+  target:
+    - target: nsis
+      arch:
+        - x64
+    - target: dir
+      arch:
+        - x64
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  artifactName: ${productName}-${version}-setup.${ext}
+  shortcutName: ${productName}
+  uninstallDisplayName: ${productName}
+  createDesktopShortcut: always
+  createStartMenuShortcut: true
+  installerIcon: icon.ico
+  uninstallerIcon: icon.ico
+  installerHeaderIcon: icon.ico
+mac:
+  entitlementsInherit: build/entitlements.mac.plist
+  notarize: false
+dmg:
+  artifactName: ${name}-${version}.${ext}
+npmRebuild: false

@@ -1,0 +1,16 @@
+---
+description: Electron 主进程与窗口管理规范
+globs: electron/**/*.ts
+alwaysApply: false
+---
+
+# 窗口配置
+
+- 创建透明窗口时必须显式设置 `transparent: true`、`frame: false`、`resizable: false`
+- Windows 平台必须调用 `setIgnoreMouseEvents(true, { forward: true })` 实现鼠标穿透
+- macOS 平台的透明行为不同，代码中必须用 `process.platform === 'darwin'` 做条件分支
+
+# IPC 规范
+
+- 所有 `ipcMain.handle` 的 channel 名称必须写在 `electron/channels.ts` 中统一导出
+- 禁止在 `ipcMain.handle` 中直接返回未捕获的异常，必须用 try-catch 包装并返回结构化错误
