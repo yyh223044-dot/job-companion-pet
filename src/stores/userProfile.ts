@@ -20,6 +20,7 @@ const defaults: UserProfileState = {
   updatedAt: ''
 }
 
+/** 从 localStorage 读取画像缓存。 */
 function readLocalCache(): Partial<UserProfileState> | null {
   try {
     const raw = localStorage.getItem(PROFILE_LOCAL_STORAGE_KEY)
@@ -31,6 +32,7 @@ function readLocalCache(): Partial<UserProfileState> | null {
   }
 }
 
+/** 把画像写入 localStorage 缓存。 */
 function writeLocalCache(profile: UserProfileState): void {
   try {
     localStorage.setItem(PROFILE_LOCAL_STORAGE_KEY, JSON.stringify(profile))
@@ -60,6 +62,7 @@ export const useUserProfileStore = defineStore('userProfile', () => {
     updatedAt: updatedAt.value
   }))
 
+  /** 把画像快照写入各 ref。 */
   function applyLocal(next: UserProfileState): void {
     targetRole.value = next.targetRole
     techStack.value = next.techStack
@@ -68,6 +71,7 @@ export const useUserProfileStore = defineStore('userProfile', () => {
     updatedAt.value = next.updatedAt
   }
 
+  /** 主进程画像为空时用 localStorage 回填。 */
   function applyLocalCacheFallback(): void {
     const cached = readLocalCache()
     if (!cached) return
@@ -83,6 +87,7 @@ export const useUserProfileStore = defineStore('userProfile', () => {
     })
   }
 
+  /** 从主进程加载画像并可选回填本地缓存。 */
   async function hydrate(): Promise<void> {
     const api = getWindowApi()
     if (!api?.getProfile) {
@@ -106,6 +111,7 @@ export const useUserProfileStore = defineStore('userProfile', () => {
     ready.value = true
   }
 
+  /** 保存画像补丁到主进程（或本地回退）。 */
   async function save(partial: Partial<UserProfileState>): Promise<UserProfileState | null> {
     const nextLocal: UserProfileState = {
       targetRole: partial.targetRole ?? targetRole.value,

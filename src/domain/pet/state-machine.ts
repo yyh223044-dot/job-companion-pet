@@ -21,14 +21,17 @@ export type PetStateMachine = {
   dispatch: (event: PetEvent) => LegacySceneState
 }
 
+/** 创建遗留场景状态机（dock / JD / 情绪事件）。 */
 export function createPetStateMachine(initial: LegacySceneState = 'idle'): PetStateMachine {
   let state: LegacySceneState = initial
   let beforeDock: ActiveSceneState = initial === 'docked' ? 'idle' : initial
 
+  /** 返回当前遗留场景状态。 */
   function getState(): LegacySceneState {
     return state
   }
 
+  /** 处理事件并返回转移后的场景状态。 */
   function dispatch(event: PetEvent): LegacySceneState {
     switch (event.type) {
       case 'DOCK':

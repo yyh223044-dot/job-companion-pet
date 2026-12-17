@@ -32,6 +32,7 @@ export const usePetStore = defineStore('pet', () => {
   const isDocked = computed(() => docked.value)
   const stateClass = computed(() => PET_STATE_CLASS[state.value])
 
+  /** 切换桌宠 UI 状态枚举。 */
   function setState(next: PetState): void {
     state.value = next
   }
@@ -42,15 +43,18 @@ export const usePetStore = defineStore('pet', () => {
     responseText.value = ''
   }
 
+  /** 追加本轮助手流式回复缓存。 */
   function appendResponseChunk(chunk: string): void {
     if (!chunk) return
     responseText.value += chunk
   }
 
+  /** 清空本轮流式回复缓存。 */
   function clearResponseText(): void {
     responseText.value = ''
   }
 
+  /** 设置贴边收纳标志（与主进程同步）。 */
   function setDocked(value: boolean): void {
     docked.value = value
   }

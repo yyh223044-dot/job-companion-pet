@@ -88,16 +88,19 @@ watch(result, (next) => {
   editJobTitle.value = next?.jobTitle ?? ''
 })
 
+/** 打开弹层后聚焦 JD 输入框。 */
 async function nextTickFocus(): Promise<void> {
   await Promise.resolve()
   textareaRef.value?.focus()
 }
 
+/** 点击遮罩关闭 JD 匹配弹层。 */
 function onBackdropClick(): void {
   if (analyzing.value) return
   emit('close')
 }
 
+/** 发起 JD 与画像的匹配分析。 */
 async function onAnalyze(): Promise<void> {
   if (!canAnalyze.value) return
 
@@ -136,6 +139,7 @@ function onClearJd(): void {
   void nextTickFocus()
 }
 
+/** 将当前匹配结果记入已投递。 */
 async function onRecordApplied(): Promise<void> {
   const match = result.value
   if (!match || !canRecord.value) return
@@ -156,14 +160,17 @@ async function onRecordApplied(): Promise<void> {
   listOpen.value = true
 }
 
+/** 展开已投递列表。 */
 function openAppList(): void {
   listOpen.value = true
 }
 
+/** 切换已投递列表显隐。 */
 function toggleAppList(): void {
   listOpen.value = !listOpen.value
 }
 
+/** 格式化投递时间为本地可读字符串。 */
 function formatAppliedAt(iso: string): string {
   const date = new Date(iso)
   if (Number.isNaN(date.getTime())) return iso
@@ -176,6 +183,7 @@ function formatAppliedAt(iso: string): string {
   })
 }
 
+/** 删除一条投递记录。 */
 async function onDeleteApp(id: string): Promise<void> {
   if (deletingId.value) return
   deletingId.value = id

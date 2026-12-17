@@ -1,0 +1,46 @@
+---
+description: 每个函数/方法必须有中文注释，便于 review 作用与功能
+globs: "**/*.{ts,vue,js,mjs}"
+alwaysApply: false
+---
+
+# 函数与方法注释
+
+新增或修改源码时，**每个函数、方法、以及具名的箭头函数/回调封装**都必须有注释，说明其作用与功能，方便 code review。
+
+## 要求
+
+- 注释语言遵循 `chinese-comments`：整句说明用中文
+- 写在声明正上方，优先 `/** ... */`；一行够用时可用 `/** 一句话 */`
+- 至少说明「做什么」；有副作用、边界条件、返回值含义时一并写清
+- 类方法、Pinia actions、composables 导出函数、IPC handler、事件回调封装同等适用
+- 改到无注释的旧函数时，顺手补上注释
+
+## 例外（可不单独写函数注释）
+
+- 第三方库、生成代码、`node_modules`
+- 明显的框架生命周期钩子体内的匿名回调（如 `onMounted(() => { ... })` 内联逻辑）；若抽出为具名函数则必须注释
+- 仅转发的一行 getter / 与类型同名的 trivial 包装，且名称已完全自解释时，可用一行简短注释代替长文档
+
+## 示例
+
+```typescript
+// ❌ BAD：无注释，review 需读完全部实现才知道用途
+export function matchJd(profile: Profile, jd: string): MatchResult {
+  // ...
+}
+
+// ✅ GOOD：说明职责与关键产出
+/** 根据求职画像与 JD 文本做匹配，返回分数与缺口摘要 */
+export function matchJd(profile: Profile, jd: string): MatchResult {
+  // ...
+}
+
+// ✅ GOOD：方法注释写清副作用
+class PetWindow {
+  /** 按桌宠状态调整透明窗位置与尺寸，不改变可见性 */
+  setBoundsForState(state: PetState): void {
+    // ...
+  }
+}
+```

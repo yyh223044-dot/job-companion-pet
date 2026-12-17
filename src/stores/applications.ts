@@ -17,6 +17,7 @@ export const useApplicationsStore = defineStore('applications', () => {
 
   const count = computed(() => items.value.length)
 
+  /** 从主进程加载投递列表到本地状态。 */
   async function hydrate(): Promise<void> {
     const api = getWindowApi()
     if (!api?.getApplications) {
@@ -81,6 +82,7 @@ export const useApplicationsStore = defineStore('applications', () => {
     }
   }
 
+  /** 按 id 删除一条投递并同步本地列表。 */
   async function removeById(id: string): Promise<boolean> {
     const target = id.trim()
     if (!target) return false

@@ -29,6 +29,7 @@ const saveError = ref<string | null>(null)
 const saveHint = ref<string | null>(null)
 const showApiKey = ref(false)
 
+/** 用 store 中的设置刷新表单草稿。 */
 function syncFromStore(): void {
   form.baseURL = aiBaseURL.value
   form.apiKey = aiApiKey.value
@@ -45,11 +46,13 @@ watch(
   { immediate: true }
 )
 
+/** 点击遮罩关闭设置弹层。 */
 function onBackdropClick(): void {
   if (saving.value) return
   emit('close')
 }
 
+/** 校验并保存模型与窗口相关设置。 */
 async function onSave(): Promise<void> {
   const baseURL = form.baseURL.trim()
   const apiKey = form.apiKey.trim()

@@ -68,12 +68,14 @@ const petTitle = computed(() => {
   return '单击打开对话；双击切换穿透；按住拖动；没入边缘松手收纳'
 })
 
+/** 取消单击延迟计时，避免与双击冲突。 */
 function clearPendingClick(): void {
   if (pendingClickTimer === null) return
   clearTimeout(pendingClickTimer)
   pendingClickTimer = null
 }
 
+/** 单击桌宠：穿透模式下退出穿透，否则切换对话。 */
 function handlePetSingleClick(): void {
   // 流式生成中再次单击桌宠：中断请求
   if (chatStore.streaming) {
@@ -83,6 +85,7 @@ function handlePetSingleClick(): void {
   chatOpen.value = !chatOpen.value
 }
 
+/** 通知主进程展开/收起对话大窗尺寸。 */
 async function syncChatPanelWindow(open: boolean): Promise<void> {
   const api = getWindowApi()
   if (!api?.setChatPanelOpen) return
@@ -113,6 +116,7 @@ watch(chatOpen, (open) => {
   }
 })
 
+/** 同步指针是否在桌宠命中区，供穿透逻辑使用。 */
 function syncPointerOverPet(over: boolean): void {
   const api = getWindowApi()
   if (!api) return
@@ -121,6 +125,7 @@ function syncPointerOverPet(over: boolean): void {
   api.setPointerOverPet(over)
 }
 
+/** 判断坐标是否落在可交互 UI（面板/桌宠）上。 */
 function hitTestInteractive(clientX: number, clientY: number): boolean {
   const el = document.elementFromPoint(clientX, clientY)
   return Boolean(
@@ -128,6 +133,7 @@ function hitTestInteractive(clientX: number, clientY: number): boolean {
   )
 }
 
+/** 窗口内移动时更新穿透命中状态。 */
 function onWindowMouseMove(event: MouseEvent): void {
   if (dragging.value || pressActive) return
   if (chatOpen.value) {
@@ -137,6 +143,7 @@ function onWindowMouseMove(event: MouseEvent): void {
   syncPointerOverPet(hitTestInteractive(event.clientX, event.clientY))
 }
 
+/** 开始拖拽桌宠窗口。 */
 async function beginDrag(pointerId: number, target: HTMLElement): Promise<void> {
   const api = getWindowApi()
   if (dragging.value || dragStartInFlight || !api) return
@@ -164,6 +171,7 @@ async function beginDrag(pointerId: number, target: HTMLElement): Promise<void> 
   }
 }
 
+/** 结束拖拽并交由主进程做贴边/钳位。 */
 async function endDrag(): Promise<void> {
   pressActive = false
 
@@ -185,6 +193,7 @@ async function endDrag(): Promise<void> {
   }
 }
 
+/** 桌宠指针按下：准备拖拽或点击判定。 */
 function onPetPointerDown(event: PointerEvent): void {
   if (event.button !== 0) return
   pressActive = true
@@ -194,6 +203,7 @@ function onPetPointerDown(event: PointerEvent): void {
   syncPointerOverPet(true)
 }
 
+/** 桌宠指针移动：超过阈值则进入拖拽。 */
 function onPetPointerMove(event: PointerEvent): void {
   if (!pressActive || event.pointerId !== activePointerId) return
 
@@ -214,11 +224,13 @@ function onPetPointerMove(event: PointerEvent): void {
   }
 }
 
+/** 桌宠指针抬起：结束拖拽状态。 */
 function onPetPointerUp(event: PointerEvent): void {
   if (activePointerId !== null && event.pointerId !== activePointerId) return
   void endDrag()
 }
 
+/** 桌宠单击：延迟触发以免吞掉双击。 */
 function onPetClick(event: MouseEvent): void {
   if (suppressClickAfterDrag) {
     event.preventDefault()
@@ -245,6 +257,7 @@ function onPetClick(event: MouseEvent): void {
   }, CLICK_DELAY_MS)
 }
 
+/** 桌宠双击：打开/聚焦对话或退出穿透。 */
 async function onPetDblClick(event: MouseEvent): Promise<void> {
   if (isDocked.value) return
   if (suppressClickAfterDrag || dragging.value) {
@@ -274,6 +287,7 @@ async function onPetDblClick(event: MouseEvent): Promise<void> {
   syncPointerOverPet(true)
 }
 
+/** 关闭对话/设置等面板并收起大窗。 */
 function closeChatPanel(): void {
   chatOpen.value = false
   settingsOpen.value = false

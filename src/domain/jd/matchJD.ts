@@ -99,12 +99,14 @@ JSON 字段与约束：
 禁止编造画像中没有的硬性事实。
 company 与 jobTitle 必须为非空字符串，绝不要返回 "" 或仅空白。`
 
+/** 将匹配分钳到 0～100 的整数。 */
 function clampScore(value: unknown): number {
   const num = typeof value === 'number' ? value : Number(value)
   if (!Number.isFinite(num)) return 0
   return Math.min(100, Math.max(0, Math.round(num)))
 }
 
+/** 把未知值规范为字符串数组并截断长度。 */
 function asStringArray(value: unknown, max = 6): string[] {
   if (!Array.isArray(value)) return []
   return value
@@ -114,6 +116,7 @@ function asStringArray(value: unknown, max = 6): string[] {
     .slice(0, max)
 }
 
+/** 规范 verdict；非法时按分数推断三档。 */
 function normalizeVerdict(value: unknown, score: number): JdMatchVerdict {
   if (value === 'worth' || value === 'maybe' || value === 'skip') return value
   if (score >= 75) return 'worth'
@@ -157,6 +160,7 @@ export function parseJdMatchJson(raw: string, jdText = ''): JdMatchResult {
   }
 }
 
+/** 拼装画像 + JD 的用户侧提示词正文。 */
 function buildUserPayload(profile: JdMatchProfileInput, jdText: string): string {
   const yearsText =
     profile.years === null || profile.years === undefined ? '待补充' : String(profile.years)

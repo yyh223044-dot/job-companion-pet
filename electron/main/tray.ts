@@ -18,6 +18,7 @@ export type TrayHandlers = {
 
 let tray: Tray | null = null
 
+/** 按当前设置与窗口状态构建托盘右键菜单。 */
 function buildContextMenu(handlers: TrayHandlers): Menu {
   const settings = handlers.getSettings()
   const win = handlers.getPetWindow()
@@ -90,11 +91,13 @@ function buildContextMenu(handlers: TrayHandlers): Menu {
   ])
 }
 
+/** 刷新托盘菜单勾选态与文案。 */
 export function rebuildTrayMenu(handlers: TrayHandlers): void {
   if (!tray) return
   tray.setContextMenu(buildContextMenu(handlers))
 }
 
+/** 创建或复用系统托盘图标并绑定菜单。 */
 export function createAppTray(iconImage: NativeImage, handlers: TrayHandlers): Tray {
   if (tray) {
     rebuildTrayMenu(handlers)
@@ -118,6 +121,7 @@ export function createAppTray(iconImage: NativeImage, handlers: TrayHandlers): T
   return tray
 }
 
+/** 销毁托盘实例，释放系统资源。 */
 export function destroyAppTray(): void {
   tray?.destroy()
   tray = null

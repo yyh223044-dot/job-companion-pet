@@ -49,6 +49,7 @@ const QUICK_PROMPTS = [
   }
 ] as const
 
+/** 将消息列表滚到底部。 */
 async function scrollToBottom(): Promise<void> {
   await nextTick()
   const root = panelBodyRef.value
@@ -89,6 +90,7 @@ watch(
   }
 )
 
+/** 发送一条用户消息并触发流式回复。 */
 async function dispatchSend(text: string): Promise<void> {
   const content = text.trim()
   if (!content || streaming.value) return
@@ -104,6 +106,7 @@ async function dispatchSend(text: string): Promise<void> {
   void scrollToBottom()
 }
 
+/** 点击发送：提交输入框内容。 */
 async function onSend(): Promise<void> {
   const text = draft.value
   if (!text.trim() || streaming.value) return
@@ -111,6 +114,7 @@ async function onSend(): Promise<void> {
   await dispatchSend(text)
 }
 
+/** 点击快捷提问并直接发送。 */
 async function onQuickPrompt(text: string): Promise<void> {
   if (streaming.value) return
   if (!hasBasicProfile.value) {
@@ -125,11 +129,13 @@ async function onQuickPrompt(text: string): Promise<void> {
   await dispatchSend(text)
 }
 
+/** 中止当前流式生成。 */
 function onStop(): void {
   chatStore.stopStreaming()
   if (props.open) petStore.setState('listening')
 }
 
+/** 输入框快捷键：Enter 发送、Shift+Enter 换行。 */
 function onKeydown(event: KeyboardEvent): void {
   if (event.key !== 'Enter') return
   if (event.shiftKey) return
@@ -137,6 +143,7 @@ function onKeydown(event: KeyboardEvent): void {
   void onSend()
 }
 
+/** 清空对话历史。 */
 function onClear(): void {
   if (streaming.value) chatStore.stopStreaming()
   chatStore.clearMessages()
@@ -144,11 +151,13 @@ function onClear(): void {
   if (props.open) petStore.setState('listening')
 }
 
+/** 拉伸过程中通知主进程更新窗口尺寸。 */
 function onResizeMove(): void {
   if (!resizing.value) return
   getWindowApi()?.moveChatPanelResize?.()
 }
 
+/** 结束面板拉伸手势。 */
 async function onResizeEnd(): Promise<void> {
   if (!resizing.value) return
   resizing.value = false
@@ -158,6 +167,7 @@ async function onResizeEnd(): Promise<void> {
   await getWindowApi()?.endChatPanelResize?.()
 }
 
+/** 开始右下角自定义拉伸。 */
 async function onResizePointerDown(event: PointerEvent): Promise<void> {
   if (event.button !== 0) return
   event.preventDefault()

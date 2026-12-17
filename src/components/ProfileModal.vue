@@ -45,6 +45,7 @@ const petStateBeforeParse = ref<
   'idle' | 'listening' | 'thinking' | 'error' | 'viewing_jd' | 'happy' | null
 >(null)
 
+/** 用 store 中的画像刷新表单草稿。 */
 function syncFromStore(): void {
   form.targetRole = targetRole.value
   form.techStack = techStack.value
@@ -70,6 +71,7 @@ watch(
   { immediate: true }
 )
 
+/** 解析年限输入：数字 / null / invalid。 */
 function parseYears(text: string): number | null | 'invalid' {
   const trimmed = text.trim()
   if (!trimmed) return null
@@ -78,16 +80,19 @@ function parseYears(text: string): number | null | 'invalid' {
   return Math.round(num * 10) / 10
 }
 
+/** 点击遮罩关闭画像弹层。 */
 function onBackdropClick(): void {
   if (formLocked.value) return
   emit('close')
 }
 
+/** 解析简历前把桌宠切到 thinking。 */
 function beginPetThinking(): void {
   petStateBeforeParse.value = petStore.state
   petStore.setState('thinking')
 }
 
+/** 结束后恢复桌宠先前状态。 */
 function restorePetState(): void {
   const prev = petStateBeforeParse.value
   petStateBeforeParse.value = null
@@ -102,11 +107,13 @@ function restorePetState(): void {
   petStore.setState('listening')
 }
 
+/** 打开本机简历文件选择器。 */
 function openFilePicker(): void {
   if (formLocked.value) return
   fileInputRef.value?.click()
 }
 
+/** 处理文件选择结果并开始解析。 */
 function onFileInputChange(event: Event): void {
   const input = event.target as HTMLInputElement
   const file = input.files?.[0]
@@ -114,6 +121,7 @@ function onFileInputChange(event: Event): void {
   if (file) void handleResumeFile(file)
 }
 
+/** 拖放简历文件到投放区。 */
 function onDrop(event: DragEvent): void {
   event.preventDefault()
   dragOver.value = false
@@ -122,21 +130,25 @@ function onDrop(event: DragEvent): void {
   if (file) void handleResumeFile(file)
 }
 
+/** 拖放悬停时高亮投放区。 */
 function onDragOver(event: DragEvent): void {
   event.preventDefault()
   if (formLocked.value) return
   dragOver.value = true
 }
 
+/** 拖放离开时取消高亮。 */
 function onDragLeave(): void {
   dragOver.value = false
 }
 
+/** 判断是否为允许的简历扩展名。 */
 function isAllowedResume(file: File): boolean {
   const name = file.name.toLowerCase()
   return name.endsWith('.pdf') || name.endsWith('.docx') || name.endsWith('.txt')
 }
 
+/** 提取文本并调用模型填充画像草案。 */
 async function handleResumeFile(file: File): Promise<void> {
   if (!isAllowedResume(file)) {
     saveHint.value = null
@@ -172,6 +184,7 @@ async function handleResumeFile(file: File): Promise<void> {
   }
 }
 
+/** 校验并保存画像到主进程。 */
 async function onSave(): Promise<void> {
   if (formLocked.value) return
 

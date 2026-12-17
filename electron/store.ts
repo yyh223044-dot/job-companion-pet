@@ -97,15 +97,18 @@ function dataDir(): string {
   return join(app.getPath('userData'), 'data')
 }
 
+/** 本地 JSON 文件完整路径：`dataDir()/app-data.json`。 */
 function dataPath(): string {
   return join(dataDir(), 'app-data.json')
 }
 
+/** 将透明度钳到 0.4～1；非法值回退默认。 */
 function clampOpacity(value: number): number {
   if (Number.isNaN(value)) return DEFAULT_SETTINGS.opacity
   return Math.min(1, Math.max(0.4, value))
 }
 
+/** 把任意输入规范为非负年限（一位小数）或 null。 */
 function normalizeYears(value: unknown): number | null {
   if (value === null || value === undefined || value === '') return null
   const num = typeof value === 'number' ? value : Number(value)
@@ -113,6 +116,7 @@ function normalizeYears(value: unknown): number | null {
   return Math.round(num * 10) / 10
 }
 
+/** 清洗并补全求职画像字段。 */
 function normalizeProfile(raw: Partial<UserProfile> | null | undefined): UserProfile {
   return {
     targetRole: typeof raw?.targetRole === 'string' ? raw.targetRole.trim() : DEFAULT_PROFILE.targetRole,
@@ -123,6 +127,7 @@ function normalizeProfile(raw: Partial<UserProfile> | null | undefined): UserPro
   }
 }
 
+/** 校验对话历史结构并截断到上限。 */
 function normalizeChatHistory(raw: unknown): ChatHistoryMessage[] {
   if (!Array.isArray(raw)) return []
   const messages: ChatHistoryMessage[] = []
@@ -140,12 +145,14 @@ function normalizeChatHistory(raw: unknown): ChatHistoryMessage[] {
   return messages.slice(-CHAT_HISTORY_MAX_MESSAGES)
 }
 
+/** 将匹配分钳到 0～100 的整数。 */
 function clampMatchScore(value: unknown): number {
   const num = typeof value === 'number' ? value : Number(value)
   if (!Number.isFinite(num)) return 0
   return Math.min(100, Math.max(0, Math.round(num)))
 }
 
+/** 校验投递记录列表并截断到上限。 */
 function normalizeApplications(raw: unknown): ApplicationRecord[] {
   if (!Array.isArray(raw)) return []
   const list: ApplicationRecord[] = []
@@ -170,10 +177,12 @@ function normalizeApplications(raw: unknown): ApplicationRecord[] {
   return list.slice(-APPLICATIONS_MAX)
 }
 
+/** 生成投递记录唯一 id。 */
 function createApplicationId(): string {
   return `app_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`
 }
 
+/** 把磁盘原始 JSON 规范为完整 AppDataFile。 */
 function normalize(raw: Partial<AppDataFile> | null | undefined): AppDataFile {
   const settingsRaw: Partial<AppSettings> = raw?.settings ?? {}
   const profileRaw =
@@ -215,6 +224,7 @@ function normalize(raw: Partial<AppDataFile> | null | undefined): AppDataFile {
   }
 }
 
+/** 读取并缓存应用数据；失败时回退默认值。 */
 export function loadAppData(): AppDataFile {
   if (cache) return cache
   try {
@@ -232,6 +242,7 @@ export function loadAppData(): AppDataFile {
   }
 }
 
+/** 规范化后写入磁盘并更新内存缓存。 */
 export function saveAppData(next: AppDataFile): void {
   const normalized = normalize(next)
   cache = normalized
@@ -240,10 +251,12 @@ export function saveAppData(next: AppDataFile): void {
   writeFileSync(dataPath(), JSON.stringify(normalized, null, 2), 'utf8')
 }
 
+/** 返回当前设置的浅拷贝。 */
 export function getSettings(): AppSettings {
   return { ...loadAppData().settings }
 }
 
+/** 合并设置补丁、落盘并返回最新设置。 */
 export function updateSettings(patch: Partial<AppSettings>): AppSettings {
   const data = loadAppData()
   data.settings = normalize({
@@ -254,10 +267,12 @@ export function updateSettings(patch: Partial<AppSettings>): AppSettings {
   return { ...data.settings }
 }
 
+/** 返回当前求职画像的浅拷贝。 */
 export function getProfile(): UserProfile {
   return { ...loadAppData().profile }
 }
 
+/** 合并画像补丁、刷新 updatedAt 并落盘。 */
 export function updateProfile(patch: Partial<UserProfile>): UserProfile {
   const data = loadAppData()
   const merged = normalizeProfile({
@@ -270,10 +285,12 @@ export function updateProfile(patch: Partial<UserProfile>): UserProfile {
   return { ...merged }
 }
 
+/** 返回对话历史副本。 */
 export function getChatHistory(): ChatHistoryMessage[] {
   return loadAppData().chatHistory.map((item) => ({ ...item }))
 }
 
+/** 整表覆盖保存对话历史并返回副本。 */
 export function saveChatHistory(messages: ChatHistoryMessage[]): ChatHistoryMessage[] {
   const data = loadAppData()
   data.chatHistory = normalizeChatHistory(messages)
@@ -281,10 +298,12 @@ export function saveChatHistory(messages: ChatHistoryMessage[]): ChatHistoryMess
   return data.chatHistory.map((item) => ({ ...item }))
 }
 
+/** 返回投递记录副本列表。 */
 export function getApplications(): ApplicationRecord[] {
   return loadAppData().applications.map((item) => ({ ...item }))
 }
 
+/** 返回已投递条数。 */
 export function getApplicationCount(): number {
   return loadAppData().applications.length
 }
@@ -297,6 +316,7 @@ export type AppendApplicationInput = {
   appliedAt?: string
 }
 
+/** 追加一条投递记录并落盘，返回新建记录。 */
 export function appendApplication(input: AppendApplicationInput): ApplicationRecord {
   const data = loadAppData()
   const record: ApplicationRecord = {

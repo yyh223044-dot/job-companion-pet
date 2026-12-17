@@ -66,6 +66,7 @@ let resizingChatPanel = false
 let resizeStartCursor = { x: 0, y: 0 }
 let resizeStartBounds: Rect | null = null
 
+/** 组装托盘回调：读写设置、穿透、收纳、唤起面板等。 */
 function trayHandlers(): TrayHandlers {
   return {
     getPetWindow: () => petWindow,
@@ -126,6 +127,7 @@ function applyChatWindowInteractive(open: boolean): void {
   petWindow.setMaximumSize(PET_WIDTH, PET_HEIGHT)
 }
 
+/** 记住对话大窗尺寸，供再次打开与拖拽复用。 */
 function rememberChatPanelSize(bounds: Rect): void {
   chatPanelSize = {
     width: Math.max(CHAT_MIN_WIDTH, Math.round(bounds.width)),
@@ -168,6 +170,7 @@ function computeChatPanelBounds(from: Rect): Rect {
   })
 }
 
+/** 向渲染进程发送托盘指令（开对话/设置/关面板）。 */
 function sendTrayCommand(action: 'open-chat' | 'open-settings' | 'close-panels'): void {
   if (!petWindow || petWindow.isDestroyed()) return
   petWindow.webContents.send(IpcChannels.TRAY_COMMAND, { action })
@@ -204,6 +207,7 @@ function startChatPanelResize(): IpcResult<{ resizing: boolean }> {
   }
 }
 
+/** 根据光标位移更新对话窗宽高（自定义拉伸）。 */
 function moveChatPanelResize(): void {
   if (!petWindow || petWindow.isDestroyed() || !resizingChatPanel || !resizeStartBounds) return
 
@@ -225,6 +229,7 @@ function moveChatPanelResize(): void {
   petWindow.setBounds(next)
 }
 
+/** 结束对话窗拉伸并固化记忆尺寸。 */
 function endChatPanelResize(): IpcResult<{ resizing: boolean; width: number; height: number }> {
   try {
     resizingChatPanel = false
@@ -256,6 +261,7 @@ function endChatPanelResize(): IpcResult<{ resizing: boolean; width: number; hei
   }
 }
 
+/** 展开或收起对话大窗，同步尺寸与穿透。 */
 function setChatPanelOpen(open: boolean): IpcResult<{ open: boolean }> {
   try {
     if (!petWindow || petWindow.isDestroyed()) {
@@ -325,6 +331,7 @@ function ensurePetVisibleForPanel(): void {
   applyWindowChrome(getSettings())
 }
 
+/** 托盘入口：确保可见后打开对话面板。 */
 function openChatFromTray(): void {
   ensurePetVisibleForPanel()
   const result = setChatPanelOpen(true)
@@ -335,6 +342,7 @@ function openChatFromTray(): void {
   sendTrayCommand('open-chat')
 }
 
+/** 托盘入口：确保可见后打开设置面板。 */
 function openSettingsFromTray(): void {
   ensurePetVisibleForPanel()
   const result = setChatPanelOpen(true)
@@ -345,6 +353,7 @@ function openSettingsFromTray(): void {
   sendTrayCommand('open-settings')
 }
 
+/** 计算主屏工作区右下角的桌宠默认位置。 */
 function getBottomRightBounds(): { x: number; y: number; width: number; height: number } {
   const display = screen.getPrimaryDisplay()
   const workArea = display.workArea
@@ -356,6 +365,7 @@ function getBottomRightBounds(): { x: number; y: number; width: number; height: 
   }
 }
 
+/** 广播鼠标穿透状态给渲染进程。 */
 function notifyPassthroughChanged(): void {
   if (!petWindow || petWindow.isDestroyed()) return
   petWindow.webContents.send(IpcChannels.MOUSE_PASSTHROUGH_CHANGED, {
@@ -363,16 +373,19 @@ function notifyPassthroughChanged(): void {
   })
 }
 
+/** 广播设置变更给渲染进程。 */
 function notifySettingsChanged(settings: AppSettings): void {
   if (!petWindow || petWindow.isDestroyed()) return
   petWindow.webContents.send(IpcChannels.SETTINGS_CHANGED, settings)
 }
 
+/** 广播画像变更给渲染进程。 */
 function notifyProfileChanged(profile: UserProfile): void {
   if (!petWindow || petWindow.isDestroyed()) return
   petWindow.webContents.send(IpcChannels.PROFILE_CHANGED, profile)
 }
 
+/** 合并画像补丁、落盘并通知渲染进程。 */
 function applyProfilePatch(patch: Partial<UserProfile>): IpcResult<UserProfile> {
   try {
     const profile = updateProfile(patch)
@@ -384,6 +397,7 @@ function applyProfilePatch(patch: Partial<UserProfile>): IpcResult<UserProfile> 
   }
 }
 
+/** 广播贴边收纳状态给渲染进程。 */
 function notifyDockChanged(): void {
   if (!petWindow || petWindow.isDestroyed()) return
   petWindow.webContents.send(IpcChannels.PET_DOCK_CHANGED, {
@@ -392,6 +406,7 @@ function notifyDockChanged(): void {
   })
 }
 
+/** 应用置顶层级与窗口透明度。 */
 function applyWindowChrome(settings: AppSettings): void {
   if (!petWindow || petWindow.isDestroyed()) return
   // Windows 上用更高层级，减少被游戏/全屏窗盖住的概率
@@ -423,6 +438,7 @@ function revealPetWindow(): void {
   rebuildTrayMenu(trayHandlers())
 }
 
+/** 合并设置补丁、更新窗体外观并通知。 */
 function applySettingsPatch(patch: Partial<AppSettings>): IpcResult<AppSettings> {
   try {
     const settings = updateSettings(patch)
@@ -457,6 +473,7 @@ function syncIgnoreMouseEvents(): void {
   }
 }
 
+/** 开启或关闭全局鼠标穿透模式。 */
 function setFullPassthrough(enabled: boolean): IpcResult<{ passthrough: boolean }> {
   try {
     if (!petWindow || petWindow.isDestroyed()) {
@@ -477,10 +494,12 @@ function setFullPassthrough(enabled: boolean): IpcResult<{ passthrough: boolean 
   }
 }
 
+/** 切换全局鼠标穿透开关。 */
 function toggleFullPassthrough(): IpcResult<{ passthrough: boolean }> {
   return setFullPassthrough(!fullPassthrough)
 }
 
+/** 开始拖拽移窗：记录光标相对偏移。 */
 function startWindowDrag(): IpcResult<{ dragging: boolean }> {
   try {
     if (!petWindow || petWindow.isDestroyed()) {
@@ -546,6 +565,7 @@ function detectSnapEdge(bounds: {
   const candidates = overflows.filter((item) => item.amount >= SNAP_IMMERSION_PX)
   if (candidates.length === 0) return null
 
+  /** 在候选边中取越界量最大的一边 */
   const pickDeepest = (items: { edge: DockEdge; amount: number }[]): DockEdge =>
     items.reduce((best, cur) => (cur.amount > best.amount ? cur : best)).edge
 
@@ -585,8 +605,10 @@ function dockBoundsForEdge(
   const area = display.bounds
   const centerY = Math.round(from.y + from.height / 2 - PET_HEIGHT / 2)
   const centerX = Math.round(from.x + from.width / 2 - PET_WIDTH / 2)
+  /** 将 Y 钳入屏幕物理边界内 */
   const clampY = (y: number): number =>
     Math.min(Math.max(y, area.y), area.y + area.height - PET_HEIGHT)
+  /** 将 X 钳入屏幕物理边界内 */
   const clampX = (x: number): number =>
     Math.min(Math.max(x, area.x), area.x + area.width - PET_WIDTH)
 
@@ -622,6 +644,7 @@ function dockBoundsForEdge(
   }
 }
 
+/** 将桌宠窗口 setBounds 到给定矩形。 */
 function applyPetWindowBounds(next: {
   x: number
   y: number
@@ -632,6 +655,7 @@ function applyPetWindowBounds(next: {
   petWindow.setBounds(next)
 }
 
+/** 从贴边收纳展开，恢复收纳前位置。 */
 function expandFromDock(): void {
   if (!petWindow || petWindow.isDestroyed() || !docked) return
   const fallback = getBottomRightBounds()
@@ -648,6 +672,7 @@ function expandFromDock(): void {
   notifyDockChanged()
 }
 
+/** 按指定边进入贴边收纳并记住还原位置。 */
 function enterDock(edge: DockEdge): void {
   if (!petWindow || petWindow.isDestroyed()) return
   const current = petWindow.getBounds()
@@ -664,6 +689,7 @@ function enterDock(edge: DockEdge): void {
   notifyDockChanged()
 }
 
+/** 在展开与贴边收纳之间切换。 */
 function toggleDock(): IpcResult<{ docked: boolean; edge: DockEdge | null }> {
   try {
     if (!petWindow || petWindow.isDestroyed()) {
@@ -683,6 +709,7 @@ function toggleDock(): IpcResult<{ docked: boolean; edge: DockEdge | null }> {
   }
 }
 
+/** 结束拖拽：贴边检测、钳位或进入收纳。 */
 function endWindowDrag(): IpcResult<{ dragging: boolean; docked: boolean }> {
   try {
     dragging = false
@@ -721,6 +748,7 @@ function endWindowDrag(): IpcResult<{ dragging: boolean; docked: boolean }> {
   }
 }
 
+/** 按平台初始化透明窗命中/按钮行为。 */
 function applyTransparentWindowPlatformTweaks(win: BrowserWindow): void {
   if (process.platform === 'darwin') {
     win.setWindowButtonVisibility(false)
@@ -734,6 +762,7 @@ function applyTransparentWindowPlatformTweaks(win: BrowserWindow): void {
   win.setIgnoreMouseEvents(true, { forward: true })
 }
 
+/** 创建透明无边框桌宠主窗口并加载页面。 */
 function createPetWindow(): void {
   const bounds = getBottomRightBounds()
   const settings = getSettings()
@@ -800,6 +829,7 @@ function createPetWindow(): void {
   }
 }
 
+/** 注册主进程全部 IPC invoke/on 处理器。 */
 function registerIpcHandlers(): void {
   ipcMain.handle(
     IpcChannels.TOGGLE_MOUSE_PASSTHROUGH,
@@ -1006,6 +1036,7 @@ function registerIpcHandlers(): void {
   )
 }
 
+/** 注册全局快捷键（如切换穿透）。 */
 function registerGlobalShortcuts(): void {
   const ok = globalShortcut.register(PASSTHROUGH_SHORTCUT, () => {
     toggleFullPassthrough()

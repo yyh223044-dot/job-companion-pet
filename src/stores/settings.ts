@@ -31,6 +31,7 @@ type AiLocalCache = {
   aiModel: string
 }
 
+/** 从 localStorage 读取 AI 配置缓存（加速首屏）。 */
 function readAiLocalCache(): Partial<AiLocalCache> | null {
   try {
     const raw = localStorage.getItem(AI_LOCAL_STORAGE_KEY)
@@ -42,6 +43,7 @@ function readAiLocalCache(): Partial<AiLocalCache> | null {
   }
 }
 
+/** 把 AI 配置写入 localStorage 缓存。 */
 function writeAiLocalCache(config: AiLocalCache): void {
   try {
     localStorage.setItem(AI_LOCAL_STORAGE_KEY, JSON.stringify(config))
@@ -67,6 +69,7 @@ export const useSettingsStore = defineStore('settings', () => {
     model: aiModel.value
   }))
 
+  /** 把设置快照写入各 ref。 */
   function applyLocal(next: SettingsState): void {
     alwaysOnTop.value = next.alwaysOnTop
     opacity.value = next.opacity
@@ -77,6 +80,7 @@ export const useSettingsStore = defineStore('settings', () => {
     aiModel.value = next.aiModel
   }
 
+  /** 主进程无密钥时用 localStorage 回填 AI 配置。 */
   function applyAiLocalCacheFallback(): void {
     const cached = readAiLocalCache()
     if (!cached) return
@@ -91,6 +95,7 @@ export const useSettingsStore = defineStore('settings', () => {
     }
   }
 
+  /** 从主进程加载设置并可选回填本地缓存。 */
   async function hydrate(): Promise<void> {
     const api = getWindowApi()
     if (!api) {
@@ -113,6 +118,7 @@ export const useSettingsStore = defineStore('settings', () => {
     ready.value = true
   }
 
+  /** 合并设置补丁：IPC 落盘，失败时写 localStorage。 */
   async function patch(partial: Partial<SettingsState>): Promise<void> {
     const nextAi: AiLocalCache = {
       aiBaseURL: partial.aiBaseURL ?? aiBaseURL.value,

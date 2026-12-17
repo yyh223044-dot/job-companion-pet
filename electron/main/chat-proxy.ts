@@ -16,6 +16,7 @@ type ActiveStream = {
 
 const activeStreams = new Map<string, ActiveStream>()
 
+/** 把 baseURL 规范为 chat/completions 完整地址。 */
 function buildChatCompletionsUrl(baseURL: string): string {
   const trimmed = baseURL.trim().replace(/\/+$/, '')
   if (!trimmed) return ''
@@ -23,21 +24,25 @@ function buildChatCompletionsUrl(baseURL: string): string {
   return `${trimmed}/chat/completions`
 }
 
+/** 向渲染进程推送一段 SSE 原始文本块。 */
 function sendChunk(sender: WebContents, requestId: string, chunk: string): void {
   if (sender.isDestroyed()) return
   sender.send(IpcChannels.CHAT_STREAM_CHUNK, { requestId, chunk })
 }
 
+/** 通知渲染进程该次流式请求已正常结束。 */
 function sendEnd(sender: WebContents, requestId: string): void {
   if (sender.isDestroyed()) return
   sender.send(IpcChannels.CHAT_STREAM_END, { requestId })
 }
 
+/** 通知渲染进程该次流式请求失败及原因。 */
 function sendError(sender: WebContents, requestId: string, error: string): void {
   if (sender.isDestroyed()) return
   sender.send(IpcChannels.CHAT_STREAM_ERROR, { requestId, error })
 }
 
+/** 按 requestId 中止进行中的流式请求。 */
 export function abortChatStream(requestId: unknown): { ok: true } | { ok: false; error: string } {
   if (typeof requestId !== 'string' || !requestId) {
     return { ok: false, error: 'requestId 无效' }
@@ -49,6 +54,7 @@ export function abortChatStream(requestId: unknown): { ok: true } | { ok: false;
   return { ok: true }
 }
 
+/** 中止全部进行中的流式请求（退出前清理）。 */
 export function abortAllChatStreams(): void {
   for (const [id, active] of activeStreams) {
     active.controller.abort()

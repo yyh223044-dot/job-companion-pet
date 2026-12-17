@@ -26,6 +26,7 @@ type OpenAiChatChunk = {
   }>
 }
 
+/** 生成聊天消息唯一 id。 */
 function createMessageId(): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
     return crypto.randomUUID()
@@ -37,6 +38,7 @@ function createMessageId(): string {
 async function resolveSystemPrompt(): Promise<string | null> {
   const profileStore = useUserProfileStore()
 
+  /** 从画像 store 拼装 buildSystemPrompt 所需快照 */
   const readSnapshot = (): Parameters<typeof buildSystemPrompt>[0] => ({
     targetRole: profileStore.targetRole,
     techStack: profileStore.techStack,
@@ -61,6 +63,7 @@ export function buildChatCompletionsUrl(baseURL: string): string {
   return `${trimmed}/chat/completions`
 }
 
+/** 校验 AI 配置完整性，失败返回错误文案。 */
 function validateConfig(config: AiChatConfig): string | null {
   if (!config.baseURL.trim()) return '请先在设置中填写 baseURL'
   if (!config.apiKey.trim()) return '请先在设置中填写 apiKey'
@@ -96,6 +99,7 @@ function extractSseDataPayload(eventText: string): string | null {
   return payload
 }
 
+/** 从 SSE data 行解析 delta 文本增量。 */
 function readDeltaContent(payload: string): string {
   try {
     const json = JSON.parse(payload) as OpenAiChatChunk
@@ -105,6 +109,7 @@ function readDeltaContent(payload: string): string {
   }
 }
 
+/** 消费缓冲中的完整 SSE 事件行并累加内容。 */
 function consumeSseBuffer(
   buffer: string,
   onDelta: (delta: string) => void,
@@ -138,6 +143,7 @@ export const useChatStore = defineStore('chat', () => {
   const hasMessages = computed(() => messages.value.length > 0)
   const lastMessage = computed(() => messages.value[messages.value.length - 1] ?? null)
 
+  /** 解除当前流式 IPC 监听，避免串台。 */
   function clearStreamListeners(): void {
     unsubscribeChunk?.()
     unsubscribeEnd?.()
@@ -147,6 +153,7 @@ export const useChatStore = defineStore('chat', () => {
     unsubscribeError = undefined
   }
 
+  /** 清空对话错误提示。 */
   function clearError(): void {
     error.value = null
   }
@@ -164,6 +171,7 @@ export const useChatStore = defineStore('chat', () => {
         content: item.content
       }))
 
+    /** 串行执行一次整表保存，避免并发写盘互相覆盖 */
     const run = async (): Promise<void> => {
       const result = await api.saveChatHistory(payload)
       if (!result.ok) {
@@ -202,6 +210,7 @@ export const useChatStore = defineStore('chat', () => {
     ready.value = true
   }
 
+  /** 停止流式、清空消息并整表落盘。 */
   function clearMessages(): void {
     stopStreaming()
     messages.value = []
@@ -210,6 +219,7 @@ export const useChatStore = defineStore('chat', () => {
     void persistMessages()
   }
 
+  /** 把流式增量追加到当前助手气泡。 */
   function appendAssistantChunk(chunk: string): void {
     if (!chunk || !activeAssistantId) return
     const target = messages.value.find((item) => item.id === activeAssistantId)
@@ -217,6 +227,7 @@ export const useChatStore = defineStore('chat', () => {
     target.content += chunk
   }
 
+  /** 写入对话错误文案供 UI 展示。 */
   function setError(message: string): void {
     error.value = message
   }

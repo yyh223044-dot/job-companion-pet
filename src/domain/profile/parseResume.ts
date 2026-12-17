@@ -33,6 +33,7 @@ export function extractJsonObject(raw: string): string {
   return cleaned
 }
 
+/** 把模型返回的年限规范为数字或 null。 */
 function normalizeYears(value: unknown): number | null {
   if (value === null || value === undefined || value === '') return null
   if (typeof value === 'number' && Number.isFinite(value) && value >= 0) {
@@ -48,6 +49,7 @@ function normalizeYears(value: unknown): number | null {
   return null
 }
 
+/** 解析模型 JSON 为可编辑画像草案。 */
 export function parseResumeProfileJson(raw: string): ResumeProfileDraft {
   const jsonText = extractJsonObject(raw)
   let parsed: unknown

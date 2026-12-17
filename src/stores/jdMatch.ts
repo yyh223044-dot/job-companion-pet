@@ -20,25 +20,30 @@ export const useJdMatchStore = defineStore('jdMatch', () => {
   const hasResult = computed(() => result.value !== null)
   const canAnalyze = computed(() => jdText.value.trim().length > 0 && !analyzing.value)
 
+  /** 清空 JD 匹配错误提示。 */
   function clearError(): void {
     error.value = null
   }
 
+  /** 写入 JD 匹配错误文案。 */
   function setError(message: string): void {
     error.value = message
   }
 
+  /** 仅清空匹配结果与错误，保留 JD 文本。 */
   function resetResult(): void {
     result.value = null
     error.value = null
   }
 
+  /** 清空 JD 文本、匹配结果与错误。 */
   function clearAll(): void {
     jdText.value = ''
     result.value = null
     error.value = null
   }
 
+  /** 调用模型对照画像分析 JD，写入结构化结果。 */
   async function analyze(config: AiChatConfig): Promise<JdMatchResult | null> {
     const text = jdText.value.trim()
     if (!text || analyzing.value) return null

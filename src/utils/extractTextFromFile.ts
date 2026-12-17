@@ -8,21 +8,25 @@ const TXT_EXT = new Set(['.txt', '.md', '.text'])
 const PDF_EXT = new Set(['.pdf'])
 const DOCX_EXT = new Set(['.docx'])
 
+/** 取出文件名后缀（小写，含点）。 */
 function fileExt(name: string): string {
   const i = name.lastIndexOf('.')
   return i >= 0 ? name.slice(i).toLowerCase() : ''
 }
 
+/** 校验简历文件非空且不超过大小上限。 */
 function assertResumeFile(file: File): void {
   if (!file) throw new Error('未选择文件')
   if (file.size <= 0) throw new Error('文件为空')
   if (file.size > RESUME_MAX_BYTES) throw new Error('文件超过 5MB 上限')
 }
 
+/** 将 File 读为 ArrayBuffer。 */
 async function readAsArrayBuffer(file: File): Promise<ArrayBuffer> {
   return file.arrayBuffer()
 }
 
+/** 按纯文本读取 TXT/Markdown 等内容。 */
 async function extractTxt(file: File): Promise<string> {
   const text = await file.text()
   return text.replace(/\u0000/g, '').trim()
@@ -40,6 +44,7 @@ function ensurePdfWorker(): void {
   ).toString()
 }
 
+/** 用 pdfjs 逐页抽取 PDF 文本。 */
 async function extractPdf(file: File): Promise<string> {
   ensurePdfWorker()
   const data = new Uint8Array(await readAsArrayBuffer(file))
@@ -60,6 +65,7 @@ async function extractPdf(file: File): Promise<string> {
   return parts.join('\n').trim()
 }
 
+/** 用 mammoth 抽取 DOCX 纯文本。 */
 async function extractDocx(file: File): Promise<string> {
   const buffer = await readAsArrayBuffer(file)
   const result = await mammoth.extractRawText({ arrayBuffer: buffer })
